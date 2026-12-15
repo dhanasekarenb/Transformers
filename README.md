@@ -1,318 +1,36 @@
-# Transformer From Scratch in PyTorch
+# Transformer and GPT from scratch
 
-This repository documents my journey of learning and implementing the Transformer architecture from scratch using PyTorch.
+I built the Transformer from "Attention Is All You Need" one piece at a time in PyTorch, then used the decoder to train small GPT-style language models on Tiny Shakespeare.
 
-The goal is **not just to use Transformers**, but to understand every component mathematically, intuitively, and through implementation.
+## Transformer, step by step (`Transformer using pytorch/`)
 
-Before moving into modern architectures such as Vision Transformers (ViT), MAE, DINO, JEPA, and Large Language Models, I want to build a solid understanding of the original Transformer architecture introduced in the paper:
+| Notebook | Adds |
+| --- | --- |
+| V1 | Tokens, embedding layer, linear layer |
+| V2 | Self-attention, single head |
+| V3 | Scaled dot-product attention as an `nn.Module` |
+| V4 | Multi-head attention |
+| V5 | Residual connections and LayerNorm |
+| V6 | One encoder block |
+| V7 | Stacked encoder blocks |
+| V8 | Positional encoding |
 
-**Attention Is All You Need (2017)**
+## GPT (`GPT Mini Project/`)
 
----
+Decoder-only models trained on Tiny Shakespeare (`TinyShakeSpeare/` has the train, validation and test splits). The BPE tokenizer in `GPT_BPE_V1` is my own implementation, with a vocabulary of about 2,900 tokens.
 
-# Learning Goals
+| Notebook | Tokens | Result (validation loss) |
+| --- | --- | --- |
+| `GPT_V1_Train` | Characters | 1.88 at step 4,500 |
+| `GPT_V2_Train` | Characters; 6 layers, 6 heads, 192-dim embeddings, 256-token context | 1.54 at best (step 16,500) |
+| `GPT_Word_V1` | Words (split on spaces) | 11.0, with train loss 2.0: badly overfit, since the vocabulary is huge for this little text |
+| `GPT_BPE_V1` | BPE | 5.79 at best (step 9,000), then rising while train loss kept falling to 4.16: overfitting |
 
-By the end of this project, I aim to:
+Losses with different tokenizers aren't directly comparable, because each predicts over a different vocabulary. The `_Test` notebooks load the trained models and generate text.
 
-* Understand how attention works
-* Implement Transformer components from scratch
-* Learn tensor shapes throughout the architecture
-* Build a complete Transformer Encoder
-* Build a complete Transformer Decoder
-* Understand BERT, GPT, and ViT architectures
-* Develop intuition for modern self-supervised learning methods
+`zero to hero (Andrej Karpathy)/` has my notes from following his makemore lecture.
 
----
+## Next
 
-# Learning Roadmap
-
-## Phase 0 — Prerequisites
-
-Before learning Transformers, I reviewed:
-
-* Linear Layers
-* Matrix Multiplication
-* Softmax
-* Embeddings
-* Residual Connections
-* Normalization Layers
-
----
-
-## Phase 1 — Attention Fundamentals
-
-### 1. Query, Key, Value (QKV)
-
-Understanding:
-
-* What Queries represent
-* What Keys represent
-* What Values represent
-* Why attention requires all three
-
-### 2. Dot Product Similarity
-
-Learning how tokens measure similarity with one another.
-
-### 3. Scaled Dot Product Attention
-
-Core Transformer operation:
-
-Attention(Q, K, V)
-
-Understanding:
-
-* Similarity scores
-* Scaling factor
-* Softmax normalization
-* Weighted aggregation
-
-### 4. Single-Head Self-Attention
-
-Implementation from scratch using:
-
-* nn.Linear
-* torch.matmul
-* torch.softmax
-
----
-
-## Phase 2 — Multi-Head Attention
-
-### 5. Head Splitting
-
-Understanding:
-
-* Why multiple heads are used
-* How embedding dimensions are split
-
-### 6. Multi-Head Attention
-
-Pipeline:
-
-Input
-→ QKV Projection
-→ Split Heads
-→ Attention
-→ Concatenate
-→ Output Projection
-
-Implementation from scratch.
-
----
-
-## Phase 3 — Transformer Encoder Block
-
-### 7. Residual Connections
-
-Understanding:
-
-Input + Attention Output
-
-### 8. Layer Normalization
-
-Learning:
-
-* Why LayerNorm is used
-* Why BatchNorm is avoided
-
-### 9. Feed Forward Network (FFN)
-
-Architecture:
-
-Linear
-→ Activation
-→ Linear
-
-### 10. Complete Encoder Block
-
-Pipeline:
-
-Input
-→ Multi-Head Attention
-→ Add & Norm
-→ Feed Forward
-→ Add & Norm
-→ Output
-
-Implementation from scratch.
-
----
-
-## Phase 4 — Positional Information
-
-### 11. Why Position Matters
-
-Understanding why attention alone cannot understand sequence order.
-
-### 12. Sinusoidal Positional Encoding
-
-Learning:
-
-* Sine functions
-* Cosine functions
-* Frequency-based position representation
-
-### 13. Learned Positional Embeddings
-
-Modern approach used by many Transformer models.
-
----
-
-## Phase 5 — Full Transformer Encoder
-
-Building:
-
-Token Embeddings
-+
-Position Embeddings
-↓
-N Encoder Blocks
-↓
-Output Representations
-
-At this stage, the architecture becomes very similar to:
-
-* BERT
-* ViT Encoder
-* JEPA Encoders
-
----
-
-## Phase 6 — Transformer Decoder
-
-### 14. Causal Masking
-
-Preventing future token information leakage.
-
-### 15. Masked Self-Attention
-
-Understanding autoregressive prediction.
-
-### 16. Cross-Attention
-
-Learning how encoder outputs interact with decoder inputs.
-
----
-
-## Phase 7 — Complete Transformer
-
-Implementing the original architecture:
-
-Encoder
-↓
-Cross Attention
-↓
-Decoder
-
-Based on:
-
-Attention Is All You Need (2017)
-
----
-
-## Phase 8 — Modern Transformer Variants
-
-After understanding the original architecture:
-
-### BERT
-
-Encoder-only Transformer
-
-### GPT
-
-Decoder-only Transformer
-
-### Vision Transformer (ViT)
-
-Image
-↓
-Patch Embedding
-↓
-Transformer Encoder
-
-### MAE
-
-Masked Autoencoder
-
-### DINO
-
-Self-Distillation with No Labels
-
-### JEPA
-
-Joint Embedding Predictive Architecture
-
----
-
-# Repository Structure
-
-```text
-Transformer-From-Scratch/
-
-├── 01_QKV.ipynb
-├── 02_Dot_Product_Similarity.ipynb
-├── 03_Scaled_Dot_Product_Attention.ipynb
-├── 04_Single_Head_Attention.ipynb
-├── 05_Multi_Head_Attention.ipynb
-├── 06_Residual_Connections.ipynb
-├── 07_LayerNorm.ipynb
-├── 08_FeedForward_Network.ipynb
-├── 09_Encoder_Block.ipynb
-├── 10_Positional_Encoding.ipynb
-├── 11_Transformer_Encoder.ipynb
-├── 12_Masking.ipynb
-├── 13_Decoder.ipynb
-├── 14_Cross_Attention.ipynb
-├── 15_Full_Transformer.ipynb
-├── README.md
-```
-
----
-
-# Tech Stack
-
-* Python
-* PyTorch
-* Jupyter Notebook
-* NumPy
-* Matplotlib
-
----
-
-# Learning Philosophy
-
-This repository focuses on:
-
-* Understanding over memorization
-* Building before using
-* Visualizing tensor operations
-* Learning through implementation
-
-Every concept is implemented from scratch before using PyTorch's high-level abstractions.
-
----
-
-# Future Work
-
-After completing this repository, I plan to continue with:
-
-1. Vision Transformer (ViT)
-2. MAE
-3. DINO
-4. JEPA
-5. Large Language Models
-6. Multimodal Foundation Models
-
----
-
-# Acknowledgements
-
-* Attention Is All You Need (2017)
-* The Illustrated Transformer
-* PyTorch Documentation
-* Open-source AI Research Community
-
----
-
-This repository is part of my ongoing journey to deeply understand modern deep learning architectures by implementing them from first principles.
+- Regularise the BPE model (more dropout, smaller model, early stopping)
+- Decoder with cross-attention, then a Vision Transformer
